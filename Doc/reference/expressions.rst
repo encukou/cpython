@@ -1583,9 +1583,10 @@ must be unique::
    SyntaxError: keyword argument repeated: sep
 
 At runtime, keyword arguments are evaluated in the order they appear in the
-call, after positional ones, and are passed to the callable using their name.
-The order of keyword arguments is preserved (although many callable objects
-ignore it)::
+call, after positional ones, and are passed to the callable in that order
+under their names.
+Many callable objects ignore their order, but there are exceptions
+like :class:`dict`::
 
    >>> dict(first=1, second=2, third=3, fourth=4)
    {'first': 1, 'second': 2, 'third': 3, 'fourth': 4}
