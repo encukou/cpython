@@ -1543,10 +1543,17 @@ first (:token:`!single_subscript`) has priority.
 Calls
 -----
 
-A call calls an object (for example, a :term:`function`) with a
-possibly empty series of :term:`arguments <argument>`.
-Syntactically, a call is a :ref:`primary` (the *callable*) followed by
-comma-separated *arguments* enclosed in parentheses.
+A :dfn:`call` expression calls an object (for example, a :term:`function`)
+with a possibly empty series of :term:`arguments <argument>`.
+Syntactically, a call is a :ref:`primary <primaries>`
+followed by *arguments* enclosed in parentheses.
+
+At runtime, the primary expression is evaluated to an object (the *callable*),
+then each argument is evaluated, and the callable is called with the argument values.
+There are several kinds of arguments, detailed below, which differ in the
+way they're evaluated and passed to the callable.
+The call expression evaluates to the result of the call.
+
 The parentheses are necessary even if there are no arguments.
 For example, the following calls :func:`int` with no arguments, creating
 a zero integer::
@@ -1554,19 +1561,21 @@ a zero integer::
    >>> int()
    0
 
-The simplest kind of argument is *positional*, an :term:`expression`.
-At runtime, positional arguments are evaluated and passed to the callable in
-the order they appear in the call.
+The simplest kind is *positional*.
+Syntactically, a positional argument is an :term:`expression`.
+At runtime, the expressions are evaluated, and the results are passed to the
+callable, in the order they appear in the call.
 For example, the following calls :func:`print` with two positional arguments::
 
    >>> print("one plus two is:", 1 + 2)
    one plus two is: 3
 
-Another kind of argument is a *keyword* argument: an :term:`identifier`
-(the argument name) followed by an equal sign and an expression (the argument
-value).
-For example, the following calls :func:`print` with two positional and one
-keyword argument::
+Another kind of argument is a *keyword* argument.
+Syntactically, this is an :ref:`identifier <atom-identifiers>`
+(the argument name) followed by an equal sign
+and an expression (the argument value).
+For example, the following calls :func:`print` with two positional arguments
+(as before) and an additional keyword argument named ``sep``::
 
    >>> print("one plus two", 1 + 2, sep='=')
    one plus two=3
