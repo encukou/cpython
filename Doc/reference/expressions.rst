@@ -1546,33 +1546,48 @@ Calls
 A :dfn:`call` expression calls an object (for example, a :term:`function`)
 with a possibly empty series of :term:`arguments <argument>`.
 Syntactically, a call is a :ref:`primary <primaries>`
-followed by *arguments* enclosed in parentheses.
+followed by comma-separated *arguments* enclosed in parentheses.
+There are several kinds of arguments, detailed below.
+Each kind has a different syntax and runtime behavior.
 
-At runtime, the primary expression is evaluated to an object (the *callable*),
-then each argument is evaluated, and the callable is called with the argument values.
-There are several kinds of arguments, detailed below, which differ in the
-way they're evaluated and passed to the callable.
-The call expression evaluates to the result of the call.
-
-The parentheses are necessary even if there are no arguments.
-For example, the following calls :func:`int` with no arguments, creating
-a zero integer::
+Even if there are no arguments, parentheses are necessary.
+For example, the following is call to :func:`int` with no arguments:
 
    >>> int()
    0
 
-The simplest kind is *positional*.
+At runtime, the primary expression is evaluated to an object (the *callable*),
+which is then called to provide the result of the call expression.
+
+.. caution::
+
+   Omitting the parentheses by mistake leaves a valid expression
+   (which evaluates to a callable object),
+   so it does not result in an immediate exception:
+
+      >>> int
+      <class 'int'>
+
+Positional arguments
+^^^^^^^^^^^^^^^^^^^^
+
+The simplest kind of argument is *positional*.
 Syntactically, a positional argument is an :term:`expression`.
-At runtime, the expressions are evaluated, and the results are passed to the
-callable, in the order they appear in the call.
 For example, the following calls :func:`print` with two positional arguments::
 
    >>> print("one plus two is:", 1 + 2)
    one plus two is: 3
 
+At runtime, the expressions are evaluated, and the results are passed to the
+callable, in the order they appear in the call.
+It's up to the callable to handle the values; :func:`!print` outputs them.
+
+Keyword arguments
+^^^^^^^^^^^^^^^^^
+
 Another kind of argument is a *keyword* argument.
 Syntactically, this is an :ref:`identifier <atom-identifiers>`
-(the argument name) followed by an equal sign
+(the argument name) followed by an equal sign,
 and an expression (the argument value).
 For example, the following calls :func:`print` with two positional arguments
 (as before) and an additional keyword argument named ``sep``::
@@ -1591,11 +1606,17 @@ must be unique::
      File "<python-input-5>", line 1
    SyntaxError: keyword argument repeated: sep
 
-At runtime, keyword arguments are evaluated in the order they appear in the
-call, after positional ones, and are passed to the callable in that order
-under their names.
-Many callable objects ignore their order, but there are exceptions
-like :class:`dict`::
+At runtime, keyword argument values are
+evaluated in order of appearance in the call, after positional arguments.
+They are passed to the callable under their names, in the same order.
+Many callable objects ignore the order::
+
+   >>> print("one plus two", 1 + 2, sep='=', end='!\n')
+   one plus two=3!
+   >>> print("one plus two", 1 + 2, end='!\n', sep='=')
+   one plus two=3!
+
+But for some, the order is important::
 
    >>> dict(first=1, second=2, third=3, fourth=4)
    {'first': 1, 'second': 2, 'third': 3, 'fourth': 4}
