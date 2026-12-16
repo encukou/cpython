@@ -1621,6 +1621,47 @@ But for some, the order is important::
    >>> dict(first=1, second=2, third=3, fourth=4)
    {'first': 1, 'second': 2, 'third': 3, 'fourth': 4}
 
+Starred arguments
+^^^^^^^^^^^^^^^^^
+
+*Starred* arguments are syntactically a star (``*``) followed by
+an :term:`expression`.
+
+At runtime, the expression must evaluate to an :term:`iterable`.
+All such iterables are be :ref:`unpacked <iterable-unpacking>`, and their
+elements are treated as if they were additional positional arguments:
+
+   >>> numbers = (0, 1, 2)
+   >>> colors = ['red', 'green', 'blue']
+   >>> print('numbers:', *numbers, 'colors:', *colors)
+   numbers: 0 1 2 colors: red green blue
+
+That is, for the call ``func(x1, x2, *y, x3, x4)``, if *y* evaluates to a
+sequence *y1*, ..., *yM*, this is equivalent to a call with *M*\ +4 positional
+arguments *x1*, *x2*, *y1*, ..., *yM*, *x3*, *x4*.
+
+Starred arguments and positional arguments are evaluated in the order they
+appear in the call:
+
+   >>> def show(x):
+   ...     print('evaluating:', x)
+   ...     return x
+   >>> print(show('numbers:'), *show(numbers), show('colors:'), *show(colors))
+   evaluating: numbers:
+   evaluating: [0, 1, 2]
+   evaluating: colors:
+   evaluating: ['red', 'green', 'blue']
+   numbers: 0 1 2 colors: red green blue
+
+For backwards compatibility, starred arguments may appear after
+keyword arguments.
+They are still evaluated before any keyword arguments (and before any
+double-starred arguments -- see below):
+
+   >>> print(sep=show(', '), *show(numbers))
+   evaluating: [0, 1, 2]
+   evaluating: ,
+   0, 1, 2
 
 
 
@@ -2586,17 +2627,17 @@ expression. (To create an empty tuple, use an empty pair of parentheses:
    single: * (asterisk); in expression lists
 
 Iterable unpacking
-------------------
+==================
 
-In an expression list or tuple, list or set display, any expression
-may be prefixed with an asterisk (``*``).
+In an expression list (part of tuple, list or set display)
+or an argument list, any expression may be prefixed with an asterisk (``*``),
+forming a :dfn:`starred expression`.
 This denotes :dfn:`iterable unpacking`.
 
-At runtime, the asterisk-prefixed expression must evaluate
-to an :term:`iterable`.
+At runtime, the starred expression must evaluate to an :term:`iterable`.
 The iterable is expanded into a sequence of items,
-which are included in the new tuple, list, or set, at the site of
-the unpacking.
+which are treated as if they were given individually, separated by commas,
+at the site of the unpacking.
 
 .. versionadded:: 3.5
    Iterable unpacking in expression lists, originally proposed by :pep:`448`.
