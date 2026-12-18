@@ -12,44 +12,39 @@ the callable for each item in the sequence, and ending the iteration when the
 sentinel value is returned.
 
 
-.. c:var:: PyTypeObject PySeqIter_Type
+.. c:function:: PyObject* PySeqIter_New(PyObject *seq)
 
-   Type object for iterator objects returned by :c:func:`PySeqIter_New` and the
-   one-argument form of the :func:`iter` built-in function for built-in sequence
-   types.
+   Return an iterator that works with a general sequence object, *seq*.
+   The iteration is done by indexing the sequence with integer arguments
+   starting at 0.
+   It ends when the sequence raises :exc:`IndexError` for the
+   subscripting operation.
 
+   This matches the one-argument form of the :func:`iter` built-in function,
+   for sequence types that don't :meth:`~object.__iter__`\ -based iteration.
 
 .. c:function:: int PySeqIter_Check(PyObject *op)
 
-   Return true if the type of *op* is :c:data:`PySeqIter_Type`.  This function
-   always succeeds.
-
-
-.. c:function:: PyObject* PySeqIter_New(PyObject *seq)
-
-   Return an iterator that works with a general sequence object, *seq*.  The
-   iteration ends when the sequence raises :exc:`IndexError` for the subscripting
-   operation.
-
-
-.. c:var:: PyTypeObject PyCallIter_Type
-
-   Type object for iterator objects returned by :c:func:`PyCallIter_New` and the
-   two-argument form of the :func:`iter` built-in function.
-
-
-.. c:function:: int PyCallIter_Check(PyObject *op)
-
-   Return true if the type of *op* is :c:data:`PyCallIter_Type`.  This
-   function always succeeds.
+   Return true if the type of *op* is a general sequence iterator,
+   as returned by :c:func:`PySeqIter_New`.
+   This function always succeeds.
 
 
 .. c:function:: PyObject* PyCallIter_New(PyObject *callable, PyObject *sentinel)
 
-   Return a new iterator.  The first parameter, *callable*, can be any Python
-   callable object that can be called with no parameters; each call to it should
-   return the next item in the iteration.  When *callable* returns a value equal to
+   Return a new callable-based iterator, like the two-argument form of
+   the :func:`iter` built-in function.
+   The first parameter, *callable*, can be any Python callable object that can
+   be called with no parameters; each call to it should return the next
+   item in the iteration.  When *callable* returns a value equal to
    *sentinel*, the iteration will be terminated.
+
+
+.. c:function:: int PyCallIter_Check(PyObject *op)
+
+   Return true if the type of *op* is a callable-based iterator, as returned
+   by :c:func:`PyCallIter_New` or the :func:`iter` built-in function.
+   This function always succeeds.
 
 
 Range Objects
@@ -98,24 +93,28 @@ provide no additional functions. They are here for completeness.
         * :py:class:`zip`
 
 
-Other Iterator Objects
-^^^^^^^^^^^^^^^^^^^^^^
+.. _capi-deprecated-iterator-types:
+
+Soft-deprecated Iterator Types
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. c:var:: PyTypeObject PyByteArrayIter_Type
-.. c:var:: PyTypeObject PyBytesIter_Type
-.. c:var:: PyTypeObject PyListIter_Type
-.. c:var:: PyTypeObject PyListRevIter_Type
-.. c:var:: PyTypeObject PySetIter_Type
-.. c:var:: PyTypeObject PyTupleIter_Type
-.. c:var:: PyTypeObject PyRangeIter_Type
-.. c:var:: PyTypeObject PyLongRangeIter_Type
-.. c:var:: PyTypeObject PyDictIterKey_Type
-.. c:var:: PyTypeObject PyDictRevIterKey_Type
-.. c:var:: PyTypeObject PyDictIterValue_Type
-.. c:var:: PyTypeObject PyDictRevIterValue_Type
-.. c:var:: PyTypeObject PyDictIterItem_Type
-.. c:var:: PyTypeObject PyDictRevIterItem_Type
-.. c:var:: PyTypeObject PyODictIter_Type
+           PyTypeObject PyBytesIter_Type
+           PyTypeObject PyCallIter_Type
+           PyTypeObject PyListIter_Type
+           PyTypeObject PyListRevIter_Type
+           PyTypeObject PySetIter_Type
+           PyTypeObject PySeqIter_Type
+           PyTypeObject PyTupleIter_Type
+           PyTypeObject PyRangeIter_Type
+           PyTypeObject PyLongRangeIter_Type
+           PyTypeObject PyDictIterKey_Type
+           PyTypeObject PyDictRevIterKey_Type
+           PyTypeObject PyDictIterValue_Type
+           PyTypeObject PyDictRevIterValue_Type
+           PyTypeObject PyDictIterItem_Type
+           PyTypeObject PyDictRevIterItem_Type
+           PyTypeObject PyODictIter_Type
 
    Type objects for iterators of various built-in objects.
 
@@ -126,3 +125,10 @@ Other Iterator Objects
    type. For example, iterating over :class:`range` will use one of two iterator
    types depending on the size of the range. Other types may start using a
    similar scheme in the future, without warning.
+
+   The same applies to the following types, which are currently documented
+   elsewhere:
+
+   - :c:var:`PyUnicodeIter_Type`
+
+   .. soft-deprecated:: 3.16

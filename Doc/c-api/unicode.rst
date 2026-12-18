@@ -41,12 +41,6 @@ Python:
    It is exposed to Python code as :py:class:`str`.
 
 
-.. c:var:: PyTypeObject PyUnicodeIter_Type
-
-   This instance of :c:type:`PyTypeObject` represents the Python Unicode
-   iterator type. It is used to iterate over Unicode string objects.
-
-
 .. c:type:: Py_UCS4
             Py_UCS2
             Py_UCS1
@@ -1906,6 +1900,16 @@ The following API is deprecated.
       This API does nothing since Python 3.12.
       Previously, this could be called to check if
       :c:func:`PyUnicode_READY` is necessary.
+
+
+.. c:var:: PyTypeObject PyUnicodeIter_Type
+
+   This instance of :c:type:`PyTypeObject` represents the Python Unicode
+   iterator type.
+
+   .. soft-deprecated:: 3.16
+
+      See :ref:`capi-deprecated-iterator-types`.
 
 
 .. _pyunicode-new-mutating:
